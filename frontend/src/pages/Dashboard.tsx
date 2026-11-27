@@ -74,6 +74,20 @@ export function Dashboard() {
       </header>
 
       <main className={styles.main}>
+        {/* Botones de acceso rápido */}
+        <div className={styles.accionesRapidas}>
+          {usuario?.rol === 'SUPERVISOR' && (
+            <button onClick={() => navigate('/reportes')} className={styles.btnRapido}>
+              📊 Reportes
+            </button>
+          )}
+          {usuario?.rol === 'ADMIN' && (
+            <button onClick={() => navigate('/admin')} className={styles.btnRapido}>
+              ⚙️ Administración
+            </button>
+          )}
+        </div>
+
         <div className={styles.section}>
           <div className={styles.sectionHeader}>
             <h2>{usuario?.rol === 'ESTUDIANTE' ? 'Mis Solicitudes' : 'Solicitudes'}</h2>

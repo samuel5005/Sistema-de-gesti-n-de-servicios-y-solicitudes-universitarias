@@ -60,6 +60,27 @@
   padding: 30px 20px;
 }
 
+.accionesRapidas {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.btnRapido {
+  background-color: #667eea;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.3s;
+}
+
+.btnRapido:hover {
+  background-color: #5568d3;
+}
+
 .section {
   background: white;
   border-radius: 8px;
