@@ -4,15 +4,19 @@ import { AuthProvider, useAuthContext } from './stores/AuthContext';
 import { Login } from './pages/Login';
 import { Registrar } from './pages/Registrar';
 import { Dashboard } from './pages/Dashboard';
+import { NuevaSolicitud } from './pages/NuevaSolicitud';
+import { DetalleSolicitud } from './pages/DetalleSolicitud';
 import './App.css';
 
 function RutasProtegidas() {
   const { autenticado, cargando } = useAuthContext();
 
+  console.log('Estado Auth:', { autenticado, cargando });
+
   if (cargando) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
-        <p>Cargando...</p>
+        <p>⏳ Cargando...</p>
       </div>
     );
   }
@@ -22,6 +26,8 @@ function RutasProtegidas() {
       <Route path="/login" element={<Login />} />
       <Route path="/registrar" element={<Registrar />} />
       <Route path="/dashboard" element={autenticado ? <Dashboard /> : <Navigate to="/login" />} />
+      <Route path="/solicitud/nueva" element={autenticado ? <NuevaSolicitud /> : <Navigate to="/login" />} />
+      <Route path="/solicitud/:id" element={autenticado ? <DetalleSolicitud /> : <Navigate to="/login" />} />
       <Route path="/" element={autenticado ? <Navigate to="/dashboard" /> : <Navigate to="/login" />} />
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>

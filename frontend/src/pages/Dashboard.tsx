@@ -49,9 +49,7 @@ export function Dashboard() {
   }
 
   function manejarNuevaSolicitud() {
-    if (usuario?.rol === 'ESTUDIANTE') {
-      navigate('/solicitud/nueva');
-    }
+    navigate('/solicitud/nueva');
   }
 
   const solicitudosFiltradas = solicitudes.filter((s) => {
@@ -78,7 +76,7 @@ export function Dashboard() {
       <main className={styles.main}>
         <div className={styles.section}>
           <div className={styles.sectionHeader}>
-            <h2>Mis Solicitudes</h2>
+            <h2>{usuario?.rol === 'ESTUDIANTE' ? 'Mis Solicitudes' : 'Solicitudes'}</h2>
             {usuario?.rol === 'ESTUDIANTE' && (
               <button onClick={manejarNuevaSolicitud} className={styles.primaryBtn}>
                 + Nueva Solicitud
