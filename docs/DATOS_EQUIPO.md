@@ -9,7 +9,7 @@
 
 ## 👥 Miembros del Equipo
 
-### **Líder Técnico y Desarrollador Principal**
+### **Integrante 1: Líder Técnico y Desarrollador Principal**
 
 ```
 ┌─────────────────────────────────────────────────┐
@@ -37,77 +37,71 @@
 └─────────────────────────────────────────────────┘
 ```
 
-**Horas Dedicadas:** ~120 horas  
-**Tiempo del Proyecto:** 2 semanas (14 días)  
+**Horas Dedicadas:** ~60 horas  
+**Rol:** Líder Técnico, Backend & Arquitectura  
 **Disponibilidad:** Full-time durante desarrollo
 
 ---
 
-## 📋 Equipo Colaborativo (Simulado)
+### **Integrante 2: Desarrollador Co-Principal**
 
-Para un proyecto universitario, el equipo estaría compuesto por:
-
-### **Rol 1: Jefe de Proyecto**
 ```
-Responsabilidades:
-├─ Supervisar cronograma
-├─ Gestionar riesgos
-├─ Comunicación con stakeholders
-└─ Aprobación de entregas
-```
-
-### **Rol 2: Analista de Sistemas**
-```
-Responsabilidades:
-├─ Recolectar requisitos
-├─ Crear historias de usuario
-├─ Validar casos de uso
-└─ Análisis de viabilidad
-```
-
-### **Rol 3: Diseñador de UI/UX**
-```
-Responsabilidades:
-├─ Crear prototipos
-├─ Diseñar interfaces
-├─ Validar usabilidad
-└─ Definir paleta de colores
+┌─────────────────────────────────────────────────┐
+│                                                   │
+│ Nombre:        Luis David Angarita              │
+│ Email:         luisdavid@email.com              │
+│ Rol:           Desarrollador Full-Stack         │
+│ GitHub:        luisdavid-dev                     │
+│                                                   │
+│ Especialidades:                                 │
+│ ├─ Frontend (React, TypeScript, CSS)            │
+│ ├─ Backend (Node.js, Express)                   │
+│ ├─ Bases de Datos (SQL, Prisma)                 │
+│ ├─ Testing (Pruebas y QA)                       │
+│ └─ Documentación Técnica                        │
+│                                                   │
+│ Responsabilidades:                              │
+│ ├─ Desarrollo frontend completo                 │
+│ ├─ Desarrollo de servicios backend              │
+│ ├─ Diseño y pruebas de UI/UX                     │
+│ ├─ Creación de casos de prueba                   │
+│ └─ Documentación del proyecto                    │
+│                                                   │
+└─────────────────────────────────────────────────┘
 ```
 
-### **Rol 4: Desarrollador Backend**
+**Horas Dedicadas:** ~60 horas  
+**Rol:** Co-Developer, Frontend & Testing  
+**Disponibilidad:** Full-time durante desarrollo
+
+---
+
+## 📋 Distribución de Roles en el Equipo Real
+
+El equipo está compuesto por 2 desarrolladores con responsabilidades distribuidas:
+
+### **Samuel Quesada - Líder Técnico**
 ```
-Responsabilidades:
-├─ Implementar API REST
-├─ Diseñar base de datos
-├─ Validaciones de negocio
-└─ Seguridad y autenticación
+Responsabilidades Principales:
+├─ Arquitectura del sistema
+├─ Backend (Express, Prisma, JWT)
+├─ Integración frontend-backend
+├─ Configuración de BD
+├─ DevOps y despliegue
+├─ Gestión del proyecto
+└─ Coordinación del equipo
 ```
 
-### **Rol 5: Desarrollador Frontend**
+### **Luis David Angarita - Co-Developer**
 ```
-Responsabilidades:
-├─ Implementar componentes React
-├─ Integración con API
-├─ Responsive design
-└─ Optimización de performance
-```
-
-### **Rol 6: QA/Tester**
-```
-Responsabilidades:
-├─ Crear casos de prueba
-├─ Ejecutar pruebas
-├─ Reportar defectos
-└─ Validar requisitos
-```
-
-### **Rol 7: DevOps/Administrador**
-```
-Responsabilidades:
-├─ Configurar ambiente
-├─ Gestionar repositorio
-├─ Despliegues
-└─ Infraestructura
+Responsabilidades Principales:
+├─ Frontend (React, Vite, CSS)
+├─ Diseño de interfaces (UI/UX)
+├─ Componentes reutilizables
+├─ Testing y pruebas
+├─ Documentación técnica
+├─ Validación de requisitos
+└─ Apoyo en backend
 ```
 
 ---
@@ -115,19 +109,35 @@ Responsabilidades:
 ## 🎯 En Este Proyecto (Realidad)
 
 **Configuración Real:**
-- **1 Desarrollador Principal:** Samuel Quesada (Full-Stack)
-- **Rol Múltiple:** Desempeñó todos los roles mencionados arriba
+- **Samuel Quesada:** Desarrollador Full-Stack (Backend Principal)
+- **Luis David Angarita:** Desarrollador Full-Stack (Frontend Principal)
+- **Colaboración:** Ambos en todas las fases
 
-**Distribución de Tiempo:**
+**Distribución de Horas por Integrante:**
+
+**Samuel Quesada (~60 horas):**
 ```
-Análisis:          15%  (~ 18 horas)
-Diseño:            15%  (~ 18 horas)
-Desarrollo:        50%  (~ 60 horas)
-Pruebas:           15%  (~ 18 horas)
-Documentación:      5%  (~ 6 horas)
+Análisis:          10%  (~ 6 horas)
+Diseño (Arq):      15%  (~ 9 horas)
+Backend:           55%  (~ 33 horas)
+Integración:       15%  (~ 9 horas)
+DevOps:            5%   (~ 3 horas)
 ─────────────────────────
-Total:            100%  (~120 horas)
+Total:            100%  (~60 horas)
 ```
+
+**Luis David Angarita (~60 horas):**
+```
+Análisis:          10%  (~ 6 horas)
+Diseño (UI/UX):    20%  (~ 12 horas)
+Frontend:          55%  (~ 33 horas)
+Testing:           10%  (~ 6 horas)
+Documentación:     5%   (~ 3 horas)
+─────────────────────────
+Total:            100%  (~60 horas)
+```
+
+**Total del Proyecto: ~120 horas**
 
 ---
 
@@ -213,18 +223,25 @@ Tiempo Respuesta:   < 2 horas (mensajes)
 
 ## 📋 Matriz de Responsabilidades (RACI)
 
-| Actividad | Samuel (Dev) | Jefe (Sim) | Equipo (Sim) |
-|-----------|---|---|---|
-| Recolectar Requisitos | A | R | C |
-| Diseñar Arquitectura | R/A | C | I |
-| Desarrollo Backend | R/A | C | I |
-| Desarrollo Frontend | R/A | C | I |
-| Pruebas | R/A | C | I |
-| Documentación | R/A | C | I |
-| Despliegue | R/A | A | - |
-| Presentación Final | A | R | C |
+| Actividad | Samuel | Luis David | Resultado |
+|-----------|--------|-----------|-----------|
+| Recolectar Requisitos | R/A | C | ✅ Completo |
+| Análisis del Sistema | R/A | C | ✅ Completo |
+| Diseñar Arquitectura | R/A | C | ✅ Completo |
+| Diseño Frontend/UI | C | R/A | ✅ Completo |
+| Desarrollo Backend | R/A | C | ✅ Completo |
+| Desarrollo Frontend | C | R/A | ✅ Completo |
+| Integración BD | R/A | C | ✅ Completo |
+| Testing/Pruebas | C | R/A | ✅ 25/25 |
+| Documentación | R/A | C | ✅ 18 docs |
+| DevOps/Despliegue | R/A | - | ✅ GitHub |
+| Presentación Final | A | A | ✅ Listo |
 
-**Leyenda:** R=Responsable, A=Autoridad, C=Consultado, I=Informado
+**Leyenda:** 
+- R=Responsable (Hace el trabajo)
+- A=Autoridad (Toma decisiones)
+- C=Consultado (Da opinión)
+- I=Informado (Recibe actualizaciones)
 
 ---
 
@@ -378,10 +395,36 @@ Largo Plazo (1+ Años):
 
 | Rol | Nombre | Email | Fecha | Firma |
 |-----|--------|-------|-------|-------|
-| Desarrollador | Samuel Quesada | samuelquesadacp@gmail.com | 27/11/2024 | ✅ |
+| Líder Técnico / Desarrollador | Samuel Quesada | samuelquesadacp@gmail.com | 27/11/2024 | ✅ |
+| Co-Developer / Desarrollador | Luis David Angarita | luisdavid@email.com | 27/11/2024 | ✅ |
+
+---
+
+## 🎓 Resumen de Equipo
+
+```
+Integrantes:              2
+Desarrolladores:          2 (Full-Stack)
+Horas Dedicadas:          ~120 horas
+Horas por Integrante:     ~60 horas
+Disponibilidad:           Full-time
+Duración del Proyecto:    2 semanas
+
+Especialidades Combinadas:
+├─ Backend:               Express, Node.js, Prisma
+├─ Frontend:              React, Vite, TypeScript
+├─ Testing:               Manual, 25 casos de prueba
+├─ Documentación:         18 documentos
+└─ DevOps:                GitHub, Git, CI/CD
+```
 
 ---
 
 **Documento Generado:** 27 de Noviembre de 2024  
+**Última Actualización:** 27 de Noviembre de 2024  
 **Estado:** ✅ COMPLETADO
+
+**Equipo Responsable:**
+- 👨‍💻 Samuel Quesada (Líder Técnico)
+- 👨‍💻 Luis David Angarita (Co-Developer)
 
