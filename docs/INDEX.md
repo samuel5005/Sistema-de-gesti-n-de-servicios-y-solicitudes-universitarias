@@ -33,6 +33,14 @@
 - Credenciales de prueba
 - Verificación de instalación
 
+#### [04. DATOS_EQUIPO.md](DATOS_EQUIPO.md)
+- Información del equipo de desarrollo
+- Roles y responsabilidades
+- Competencias técnicas
+- Información de contacto
+- Matriz RACI
+- Métricas de desempeño
+
 ---
 
 ### **PARTE II: ANÁLISIS DEL SISTEMA**
@@ -162,7 +170,8 @@ Incluye:
 ├─ Distribución de responsabilidades
 ├─ 5 riesgos identificados con mitigación
 ├─ Justificación de modelo Cascada
-└─ Hitos críticos y dependencias
+├─ Hitos críticos y dependencias
+└─ Datos del equipo (Roles, competencias, contacto)
 ```
 
 ### **ENTREGA 2: Análisis del Sistema** ✅
@@ -381,9 +390,10 @@ DOCUMENTACIÓN REQUERIDA:
 ├─ [✅] Informe Final                            → COMPLETO
 ├─ [✅] Cronograma                               → COMPLETO
 ├─ [✅] Análisis de Riesgos                      → COMPLETO
-└─ [✅] Justificación de Decisiones              → COMPLETO
+├─ [✅] Justificación de Decisiones              → COMPLETO
+└─ [✅] Datos del Equipo                         → COMPLETO
 
-TOTAL: 17/17 DOCUMENTOS (100%) ✅
+TOTAL: 18/18 DOCUMENTOS (100%) ✅
 ```
 
 ---
