@@ -42,6 +42,8 @@ Thumbs.db
 
 # Prisma
 prisma/.env
+*.db
+dev.db
 
 # Uploads
 uploads/
