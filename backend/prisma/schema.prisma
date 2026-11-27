@@ -1,0 +1,313 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum Rol {
+  ADMIN
+  ESTUDIANTE
+  FUNCIONARIO
+  SUPERVISOR
+}
+
+enum EstadoSolicitud {
+  REGISTRADA
+  ASIGNADA
+  EN_PROCESO
+  RESUELTA
+  CERRADA
+  RECHAZADA
+  REABIERTA
+}
+
+enum Prioridad {
+  BAJA
+  MEDIA
+  ALTA
+  URGENTE
+}
+
+enum TipoCambio {
+  ESTADO
+  ASIGNACION
+  OBSERVACION
+  SOLUCION
+  ARCHIVO
+}
+
+enum VisibilidadObservacion {
+  TODAS
+  ESTUDIANTE
+  SOLO_INTERNOS
+}
+
+enum TipoNotificacion {
+  SOLICITUD_CREADA
+  ASIGNACION
+  CAMBIO_ESTADO
+  SOLUCION_REGISTRADA
+  SOLICITUD_CERRADA
+  SOLICITUD_RECHAZADA
+  SOLICITUD_REABIERTA
+}
+
+// ============================================================================
+// USUARIOS Y AUTENTICACIÓN
+// ============================================================================
+
+model Usuario {
+  id                        String                @id @default(cuid())
+  email                     String                @unique
+  passwordHash              String
+  nombre                    String
+  apellido                  String
+  telefono                  String?
+  rol                       Rol                   @default(ESTUDIANTE)
+  activo                    Boolean               @default(true)
+
+  // Auditoría de autenticación
+  fechaCreacion             DateTime              @default(now())
+  fechaUltimoCambioPassword DateTime              @default(now())
+  fechaUltimoLogin          DateTime?
+  numeroIntentosFallidos    Int                   @default(0)
+  bloqueadoHasta            DateTime?
+
+  // Timestamps
+  createdAt                 DateTime              @default(now())
+  updatedAt                 DateTime              @updatedAt
+
+  // Relaciones
+  solicitudesCreadas        Solicitud[]           @relation("solicitante")
+  solicitudesResponsable    Solicitud[]           @relation("responsable")
+  historialesCambios        HistorialCambios[]
+  observaciones             Observacion[]
+  notificaciones            Notificacion[]
+  archivosSubidos           Archivo[]
+  auditoria                 AuditoriaLogin[]
+
+  @@index([email])
+  @@index([rol])
+  @@index([activo])
+}
+
+model AuditoriaLogin {
+  id                Int                   @id @default(autoincrement())
+  usuarioId         String
+  usuario           Usuario               @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  exitoso           Boolean
+  ipAddress         String?
+  userAgent         String?
+  motivo            String?
+  createdAt         DateTime              @default(now())
+
+  @@index([usuarioId])
+  @@index([createdAt])
+}
+
+// ============================================================================
+// CATEGORÍAS
+// ============================================================================
+
+model Categoria {
+  id                String                @id @default(cuid())
+  codigo            String                @unique
+  nombre            String
+  descripcion       String?
+  activo            Boolean               @default(true)
+  orden             Int                   @default(0)
+
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+
+  // Relaciones
+  solicitudes       Solicitud[]
+
+  @@index([codigo])
+  @@index([activo])
+  @@index([orden])
+}
+
+// ============================================================================
+// SOLICITUDES
+// ============================================================================
+
+model Solicitud {
+  id                String                @id @default(cuid())
+  codigo            String                @unique
+
+  // Datos del solicitante
+  solicitanteId     String
+  solicitante       Usuario               @relation("solicitante", fields: [solicitanteId], references: [id])
+
+  // Categoría
+  categoriaId       String
+  categoria         Categoria             @relation(fields: [categoriaId], references: [id])
+
+  // Contenido
+  descripcion       String
+  prioridad         Prioridad
+
+  // Estado y responsable
+  estado            EstadoSolicitud       @default(REGISTRADA)
+  responsableId     String?
+  responsable       Usuario?              @relation("responsable", fields: [responsableId], references: [id])
+
+  // Solución
+  solucion          String?
+
+  // Fechas importantes
+  fechaRegistrada   DateTime              @default(now())
+  fechaAsignada     DateTime?
+  fechaIniciada     DateTime?
+  fechaResuelta     DateTime?
+  fechaCerrada      DateTime?
+
+  // Timestamps
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+
+  // Relaciones
+  historialesCambios HistorialCambios[]
+  observaciones     Observacion[]
+  notificaciones    Notificacion[]
+  archivos          Archivo[]
+
+  @@index([codigo])
+  @@index([solicitanteId])
+  @@index([responsableId])
+  @@index([categoriaId])
+  @@index([estado])
+  @@index([prioridad])
+  @@index([fechaRegistrada])
+}
+
+// ============================================================================
+// HISTORIAL DE CAMBIOS
+// ============================================================================
+
+model HistorialCambios {
+  id                Int                   @id @default(autoincrement())
+
+  solicitudId       String
+  solicitud         Solicitud             @relation(fields: [solicitudId], references: [id], onDelete: Cascade)
+
+  usuarioId         String
+  usuario           Usuario               @relation(fields: [usuarioId], references: [id])
+
+  tipoCambio        TipoCambio
+  valorAnterior     String?
+  valorNuevo        String?
+  motivo            String?
+
+  createdAt         DateTime              @default(now())
+
+  @@index([solicitudId])
+  @@index([usuarioId])
+  @@index([tipoCambio])
+  @@index([createdAt])
+}
+
+// ============================================================================
+// OBSERVACIONES
+// ============================================================================
+
+model Observacion {
+  id                String                @id @default(cuid())
+
+  solicitudId       String
+  solicitud         Solicitud             @relation(fields: [solicitudId], references: [id], onDelete: Cascade)
+
+  usuarioId         String
+  usuario           Usuario               @relation(fields: [usuarioId], references: [id])
+
+  contenido         String
+  visiblePara       VisibilidadObservacion @default(TODAS)
+
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+
+  @@index([solicitudId])
+  @@index([usuarioId])
+  @@index([visiblePara])
+}
+
+// ============================================================================
+// NOTIFICACIONES
+// ============================================================================
+
+model Notificacion {
+  id                String                @id @default(cuid())
+
+  usuarioId         String
+  usuario           Usuario               @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  solicitudId       String?
+  solicitud         Solicitud?            @relation(fields: [solicitudId], references: [id], onDelete: SetNull)
+
+  titulo            String
+  contenido         String
+  tipo              TipoNotificacion
+  leida             Boolean               @default(false)
+  fechaLectura      DateTime?
+
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+
+  @@index([usuarioId])
+  @@index([solicitudId])
+  @@index([tipo])
+  @@index([leida])
+  @@index([createdAt])
+}
+
+// ============================================================================
+// ARCHIVOS
+// ============================================================================
+
+model Archivo {
+  id                String                @id @default(cuid())
+
+  solicitudId       String
+  solicitud         Solicitud             @relation(fields: [solicitudId], references: [id], onDelete: Cascade)
+
+  nombreOriginal    String
+  nombreAlmacenado  String
+  tipoMime          String
+  tamanio           BigInt
+  ruta              String
+
+  subidoPorId       String
+  subidoPor         Usuario               @relation(fields: [subidoPorId], references: [id])
+
+  createdAt         DateTime              @default(now())
+
+  @@index([solicitudId])
+  @@index([subidoPorId])
+}
+
+// ============================================================================
+// CONFIGURACIÓN DEL SISTEMA
+// ============================================================================
+
+model Configuracion {
+  id                String                @id @default(cuid())
+  clave             String                @unique
+  valor             String
+  descripcion       String?
+
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+
+  @@index([clave])
+}
