@@ -26,7 +26,6 @@ Sistema de gestión de servicios y solicitudes universitarias/
 │  │  ├─ schema.prisma                     # Modelo de base de datos
 │  │  ├─ seed.ts                           # Datos iniciales
 │  │  └─ migrations/                       # Migraciones de BD
-│  ├─ dev.db                               # Base de datos SQLite
 │  ├─ package.json                         # Dependencias
 │  ├─ .env                                 # Variables de entorno
 │  ├─ tsconfig.json                        # Configuración TypeScript
@@ -155,14 +154,17 @@ Thumbs.db
 # Entorno
 .env
 .env.local
+.env.production
 
 # Build
 dist/
 build/
 
-# Prisma
-prisma/migrations/dev.db-journal
-dev.db
+# PostgreSQL
+postgres_data/
+
+# Logs
+*.log
 ```
 
 ---
@@ -177,7 +179,8 @@ dev.db
     "typescript": "5.6.3",
     "@prisma/client": "5.21.1",
     "jsonwebtoken": "9.1.2",
-    "bcryptjs": "2.4.3"
+    "bcryptjs": "2.4.3",
+    "pg": "latest"
   },
   "devDependencies": {
     "ts-node": "latest",

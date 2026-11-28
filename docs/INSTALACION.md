@@ -6,6 +6,7 @@
 ✅ Node.js 20.x o superior
 ✅ npm 10.x o superior
 ✅ Git instalado
+✅ PostgreSQL 15 o superior (o Docker instalado)
 ✅ Editor de código (VS Code recomendado)
 ```
 
@@ -25,25 +26,67 @@ cd backend
 npm install
 ```
 
-### **3. Configurar Variables de Entorno (Backend)**
+### **3. Instalar y Configurar PostgreSQL**
+
+#### **Opción A: Con Docker (Recomendado)**
+
+```bash
+# En la raíz del proyecto
+docker-compose up -d
+
+# Verificar que PostgreSQL está corriendo
+docker ps
+```
+
+#### **Opción B: Instalación Local**
+
+**Windows:** Descargar desde [postgresql.org](https://www.postgresql.org/download/windows/)
+
+**Mac:** `brew install postgresql@15`
+
+**Linux:** `sudo apt-get install postgresql-15`
+
+Luego crear la base de datos:
+
+```bash
+psql -U postgres
+CREATE DATABASE sistema_solicitudes;
+CREATE USER usuario WITH PASSWORD 'contraseña_segura';
+ALTER ROLE usuario SET client_encoding TO 'utf8';
+ALTER ROLE usuario SET default_transaction_isolation TO 'read committed';
+GRANT ALL PRIVILEGES ON DATABASE sistema_solicitudes TO usuario;
+\q
+```
+
+### **4. Configurar Variables de Entorno (Backend)**
 
 Crear archivo `.env` en la carpeta `backend/`:
 
 ```bash
-DATABASE_URL=file:./dev.db
-JWT_SECRET=tu_secreto_aqui
+DATABASE_URL=postgresql://usuario:contraseña_segura@localhost:5432/sistema_solicitudes
+JWT_SECRET=tu_secreto_aqui_cambiar_en_produccion
 JWT_EXPIRES_IN=7d
 PORT=3001
+NODE_ENV=development
 ```
 
-### **4. Ejecutar Migraciones de Base de Datos**
+**Nota:** Cambiar `contraseña_segura` por una contraseña real en producción.
+
+### **5. Instalar pg para PostgreSQL**
 
 ```bash
-npx prisma migrate dev
+cd backend
+npm install pg
+```
+
+### **6. Ejecutar Migraciones de Base de Datos**
+
+```bash
+npx prisma migrate dev --name init
 npx prisma db seed
 ```
 
-### **5. Iniciar el Backend**
+### **7. Iniciar el Backend**
 
 ```bash
 npm run dev
@@ -51,14 +94,14 @@ npm run dev
 
 **Esperado:** Backend escuchando en `http://localhost:3001`
 
-### **6. Instalar Dependencias del Frontend (Nueva Terminal)**
+### **8. Instalar Dependencias del Frontend (Nueva Terminal)**
 
 ```bash
 cd ../frontend
 npm install
 ```
 
-### **7. Iniciar el Frontend**
+### **9. Iniciar el Frontend**
 
 ```bash
 npm run dev
@@ -92,9 +135,21 @@ SUPERVISOR:
 
 ## Verificación de Instalación
 
+### **PostgreSQL:**
+```bash
+# Conectar a la base de datos
+psql -U usuario -d sistema_solicitudes -h localhost
+
+# Ver todas las tablas
+\dt
+
+# Salir
+\q
+```
+
 ### **Backend:**
 - ✅ Navega a `http://localhost:3001` - Deberías ver respuesta JSON
-- ✅ Base de datos `dev.db` creada en `backend/`
+- ✅ Las migraciones de Prisma se ejecutaron exitosamente
 
 ### **Frontend:**
 - ✅ Navega a `http://localhost:3000` - Deberías ver página de login
@@ -117,12 +172,32 @@ cd backend
 npm install
 ```
 
-### **Error en base de datos**
+### **Error de conexión a PostgreSQL**
+```bash
+# Verificar que PostgreSQL está corriendo
+# Con Docker
+docker ps
+docker logs sistema_db
+
+# Localmente
+psql -U usuario -d sistema_solicitudes -h localhost
+```
+
+### **Error en migraciones**
 ```bash
 cd backend
-rm dev.db
-npx prisma migrate dev
+# Resetear la base de datos (elimina todos los datos)
+npx prisma migrate reset
+
+# O ejecutar nuevamente
+npx prisma migrate dev --name init
 npx prisma db seed
+```
+
+### **Error: "pg not installed"**
+```bash
+cd backend
+npm install pg
 ```
 
 ---

@@ -1,11 +1,11 @@
-// Prisma schema para SQLite (Desarrollo Local)
+// Prisma schema para PostgreSQL (Desarrollo y Producción)
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
