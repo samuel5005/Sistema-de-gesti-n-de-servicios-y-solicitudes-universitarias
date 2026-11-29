@@ -250,7 +250,6 @@ Sistema de gestión de servicios y solicitudes universitarias/
 │  │  ├─ schema.prisma                # Definición de BD
 │  │  ├─ seed.ts                      # Datos iniciales
 │  │  └─ migrations/
-│  ├─ dev.db                          # SQLite database
 │  ├─ package.json
 │  ├─ .env
 │  └─ tsconfig.json

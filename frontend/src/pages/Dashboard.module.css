@@ -7,10 +7,11 @@
 }
 
 .header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #1e2547 0%, #1b4f72 100%);
   color: white;
   padding: 20px 0;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-bottom: 3px solid #e8730a;
 }
 
 .headerContent {
@@ -67,7 +68,7 @@
 }
 
 .btnRapido {
-  background-color: #667eea;
+  background-color: #1b5e87;
   color: white;
   border: none;
   padding: 10px 20px;
@@ -78,7 +79,7 @@
 }
 
 .btnRapido:hover {
-  background-color: #5568d3;
+  background-color: #154a6b;
 }
 
 .section {
@@ -103,7 +104,7 @@
 }
 
 .primaryBtn {
-  background-color: #667eea;
+  background-color: #1b5e87;
   color: white;
   border: none;
   padding: 10px 20px;
@@ -115,7 +116,7 @@
 }
 
 .primaryBtn:hover {
-  background-color: #5568d3;
+  background-color: #154a6b;
 }
 
 .filtros {
@@ -134,7 +135,7 @@
 
 .filtros select:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: #1b5e87;
 }
 
 .loading,
@@ -214,7 +215,7 @@
 }
 
 .viewBtn {
-  background-color: #667eea;
+  background-color: #1b5e87;
   color: white;
   border: none;
   padding: 6px 12px;
@@ -225,7 +226,7 @@
 }
 
 .viewBtn:hover {
-  background-color: #5568d3;
+  background-color: #154a6b;
 }
 
 @media (max-width: 768px) {
@@ -247,4 +248,48 @@
   .table td {
     padding: 10px;
   }
+}
+
+.badge-REABIERTA {
+  background-color: #fff3e0;
+  color: #e65100;
+}
+
+/* Agregados: lista de notificaciones */
+.notificaciones {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.notificaciones li button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-bottom: 1px solid #eee;
+  padding: 10px 12px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.notificaciones li button:hover,
+.notificaciones li button:focus-visible {
+  background-color: #f5f7fa;
+}
+
+.noLeida button {
+  border-left: 3px solid #1b5e87 !important;
+}
+
+.leida button {
+  color: #777 !important;
+}
+
+.notificaciones small {
+  color: #888;
 }

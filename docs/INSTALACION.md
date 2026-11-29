@@ -1,209 +1,96 @@
-# Instalación del Sistema
+# Instalación y despliegue
 
-## Requisitos Previos
+El sistema tiene dos partes: el **backend** (Node.js + Express + Prisma) y el **frontend** (React + Vite). La base de datos es **PostgreSQL alojada en Neon**.
 
-```
-✅ Node.js 20.x o superior
-✅ npm 10.x o superior
-✅ Git instalado
-✅ PostgreSQL 15 o superior (o Docker instalado)
-✅ Editor de código (VS Code recomendado)
-```
+## Requisitos
 
-## Pasos de Instalación
+- Node.js 20 o superior y npm 10 o superior
+- Git
+- Una cuenta gratuita en [Neon](https://neon.tech)
 
-### **1. Clonar el Repositorio**
+## 1. Crear la base de datos en Neon
 
-```bash
-git clone https://github.com/samuel5005/Sistema-de-gestion-de-servicios-y-solicitudes-universitarias.git
-cd Sistema-de-gestion-de-servicios-y-solicitudes-universitarias
-```
+1. Entrar a Neon y crear un proyecto nuevo (región sugerida: `AWS US East`).
+2. En el panel del proyecto, abrir **Connect** y copiar dos cadenas:
+   - **Pooled connection** (el host contiene `-pooler`): será `DATABASE_URL`.
+   - **Direct connection** (sin `-pooler`): será `DIRECT_URL`. Prisma la usa para crear las tablas.
 
-### **2. Instalar Dependencias del Backend**
+## 2. Backend en local
 
 ```bash
 cd backend
 npm install
 ```
 
-### **3. Instalar y Configurar PostgreSQL**
-
-#### **Opción A: Con Docker (Recomendado)**
+Crear el archivo `backend/.env` a partir de `backend/.env.example` y pegar las cadenas de Neon:
 
 ```bash
-# En la raíz del proyecto
-docker-compose up -d
-
-# Verificar que PostgreSQL está corriendo
-docker ps
-```
-
-#### **Opción B: Instalación Local**
-
-**Windows:** Descargar desde [postgresql.org](https://www.postgresql.org/download/windows/)
-
-**Mac:** `brew install postgresql@15`
-
-**Linux:** `sudo apt-get install postgresql-15`
-
-Luego crear la base de datos:
-
-```bash
-psql -U postgres
-CREATE DATABASE sistema_solicitudes;
-CREATE USER usuario WITH PASSWORD 'contraseña_segura';
-ALTER ROLE usuario SET client_encoding TO 'utf8';
-ALTER ROLE usuario SET default_transaction_isolation TO 'read committed';
-GRANT ALL PRIVILEGES ON DATABASE sistema_solicitudes TO usuario;
-\q
-```
-
-### **4. Configurar Variables de Entorno (Backend)**
-
-Crear archivo `.env` en la carpeta `backend/`:
-
-```bash
-DATABASE_URL=postgresql://usuario:contraseña_segura@localhost:5432/sistema_solicitudes
-JWT_SECRET=tu_secreto_aqui_cambiar_en_produccion
-JWT_EXPIRES_IN=7d
+DATABASE_URL="postgresql://...-pooler.../neondb?sslmode=require"
+DIRECT_URL="postgresql://.../neondb?sslmode=require"
+JWT_SECRET=un_valor_largo_y_aleatorio_de_al_menos_32_caracteres
+JWT_EXPIRATION=24h
 PORT=3001
 NODE_ENV=development
+CORS_ORIGIN=http://localhost:3000
 ```
 
-**Nota:** Cambiar `contraseña_segura` por una contraseña real en producción.
-
-### **5. Instalar pg para PostgreSQL**
+Crear las tablas y cargar los datos de prueba:
 
 ```bash
-cd backend
-npm install pg
+npx prisma migrate dev --name init   # crea las tablas en Neon y la carpeta prisma/migrations
+npx prisma db seed                   # usuarios, categorías y solicitudes de ejemplo
+npm run dev                          # backend en http://localhost:3001
 ```
 
-### **6. Ejecutar Migraciones de Base de Datos**
+Pruebas automáticas de las reglas del ciclo de vida:
 
 ```bash
-npx prisma migrate dev --name init
-npx prisma db seed
+npm test
 ```
 
-### **7. Iniciar el Backend**
+## 3. Frontend en local
 
 ```bash
-npm run dev
-```
-
-**Esperado:** Backend escuchando en `http://localhost:3001`
-
-### **8. Instalar Dependencias del Frontend (Nueva Terminal)**
-
-```bash
-cd ../frontend
+cd frontend
 npm install
+npm run dev     # http://localhost:3000 (usa el proxy de Vite hacia el backend)
 ```
 
-### **9. Iniciar el Frontend**
+## 4. Usuarios de prueba (creados por el seed)
 
-```bash
-npm run dev
-```
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Administrador | admin@universidad.edu | Admin123! |
+| Estudiante | estudiante1@universidad.edu | Estudiante123! |
+| Estudiante | estudiante2@universidad.edu | Estudiante123! |
+| Funcionario | funcionario1@universidad.edu | Funcionario123! |
+| Funcionario | funcionario2@universidad.edu | Funcionario123! |
+| Supervisor | supervisor@universidad.edu | Supervisor123! |
 
-**Esperado:** Frontend disponible en `http://localhost:3000`
+## 5. Despliegue
 
----
+### Backend (Render, servicio web)
 
-## Credenciales de Prueba
+| Campo | Valor |
+|---|---|
+| Root Directory | `backend` |
+| Build Command | `npm install && npm run build && npx prisma migrate deploy` |
+| Start Command | `npm start` |
 
-```
-ADMIN:
-  Email: admin@uni.edu
-  Password: Admin123!
+Variables de entorno en Render: `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET` (mínimo 32 caracteres), `JWT_EXPIRATION=24h`, `NODE_ENV=production` y `CORS_ORIGIN` con la URL del frontend (por ejemplo `https://mi-app.vercel.app`). Render asigna `PORT` automáticamente.
 
-FUNCIONARIO:
-  Email: funcionario@uni.edu
-  Password: Func123!
+### Frontend (Vercel)
 
-ESTUDIANTE:
-  Email: estudiante@uni.edu
-  Password: Est123!
+| Campo | Valor |
+|---|---|
+| Root Directory | `frontend` |
+| Framework | Vite |
+| Variable de entorno | `VITE_API_URL=https://mi-backend.onrender.com/api` |
 
-SUPERVISOR:
-  Email: supervisor@uni.edu
-  Password: Sup123!
-```
+El archivo `frontend/vercel.json` redirige todas las rutas a `index.html` para que funcionen enlaces como `/solicitud/123`.
 
----
+## Problemas frecuentes
 
-## Verificación de Instalación
-
-### **PostgreSQL:**
-```bash
-# Conectar a la base de datos
-psql -U usuario -d sistema_solicitudes -h localhost
-
-# Ver todas las tablas
-\dt
-
-# Salir
-\q
-```
-
-### **Backend:**
-- ✅ Navega a `http://localhost:3001` - Deberías ver respuesta JSON
-- ✅ Las migraciones de Prisma se ejecutaron exitosamente
-
-### **Frontend:**
-- ✅ Navega a `http://localhost:3000` - Deberías ver página de login
-- ✅ Intenta login con credenciales de prueba
-
----
-
-## Solución de Problemas
-
-### **Error: "Port 3000/3001 already in use"**
-```bash
-# Windows
-netstat -ano | findstr :3001
-taskkill /PID <PID> /F
-```
-
-### **Error: "Prisma not found"**
-```bash
-cd backend
-npm install
-```
-
-### **Error de conexión a PostgreSQL**
-```bash
-# Verificar que PostgreSQL está corriendo
-# Con Docker
-docker ps
-docker logs sistema_db
-
-# Localmente
-psql -U usuario -d sistema_solicitudes -h localhost
-```
-
-### **Error en migraciones**
-```bash
-cd backend
-# Resetear la base de datos (elimina todos los datos)
-npx prisma migrate reset
-
-# O ejecutar nuevamente
-npx prisma migrate dev --name init
-npx prisma db seed
-```
-
-### **Error: "pg not installed"**
-```bash
-cd backend
-npm install pg
-```
-
----
-
-## Próximos Pasos
-
-1. Leer [README.md](README.md) para entender el proyecto
-2. Consultar [REQUISITOS_FUNCIONALES.md](requisitos/REQUISITOS_FUNCIONALES.md) para usar el sistema
-3. Ver [INDEX.md](INDEX.md) para toda la documentación
+- **`P1001: Can't reach database server`**: revisar que las cadenas terminen en `?sslmode=require` y que `DIRECT_URL` no tenga `-pooler`.
+- **Error de CORS en el navegador**: la URL del frontend debe estar en `CORS_ORIGIN` del backend (varias separadas por coma).
+- **`JWT_SECRET debe definirse en producción`**: falta la variable o tiene menos de 32 caracteres.

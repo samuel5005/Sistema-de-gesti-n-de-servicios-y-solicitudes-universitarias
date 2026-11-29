@@ -15,7 +15,11 @@ export const env = {
   JWT_EXPIRATION: process.env.JWT_EXPIRATION || '24h',
 
   // CORS
-  CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:3000',
+  // Varios orígenes separados por coma, por ejemplo: http://localhost:3000,https://mi-app.vercel.app
+  CORS_ORIGINS: (process.env.CORS_ORIGIN || 'http://localhost:3000')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean),
 
   // Files
   MAX_FILE_SIZE: parseInt(process.env.MAX_FILE_SIZE || '10485760', 10),
@@ -43,4 +47,9 @@ const missing = requiredEnvVars.filter(key => !process.env[key]);
 
 if (missing.length > 0) {
   console.warn(`Warning: Missing environment variables: ${missing.join(', ')}`);
+}
+
+// En producción no se permite arrancar con el secreto JWT por defecto
+if (env.isProduction && (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)) {
+  throw new Error('JWT_SECRET debe definirse en producción con al menos 32 caracteres');
 }

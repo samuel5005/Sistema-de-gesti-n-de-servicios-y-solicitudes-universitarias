@@ -65,6 +65,7 @@ export function Registrar() {
   return (
     <div className={styles.container}>
       <div className={styles.card}>
+        <img src="/logo-cul.png" alt="Corporación Universitaria Latinoamericana (CUL)" className={styles.logo} />
         <h1>Crear Cuenta</h1>
         <p className={styles.subtitle}>Únete a nuestro sistema</p>
 

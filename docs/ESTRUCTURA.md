@@ -154,17 +154,14 @@ Thumbs.db
 # Entorno
 .env
 .env.local
-.env.production
 
 # Build
 dist/
 build/
 
-# PostgreSQL
-postgres_data/
-
-# Logs
-*.log
+# Prisma
+prisma/migrations/dev.db-journal
+dev.db
 ```
 
 ---
@@ -179,8 +176,7 @@ postgres_data/
     "typescript": "5.6.3",
     "@prisma/client": "5.21.1",
     "jsonwebtoken": "9.1.2",
-    "bcryptjs": "2.4.3",
-    "pg": "latest"
+    "bcryptjs": "2.4.3"
   },
   "devDependencies": {
     "ts-node": "latest",

@@ -1,0 +1,42 @@
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.logo {
+  width: 44px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.textos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sistema {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: #f6b26b;
+}
+
+.textos h1 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 600px) {
+  .logo {
+    width: 34px;
+  }
+  .textos h1 {
+    font-size: 18px;
+  }
+}

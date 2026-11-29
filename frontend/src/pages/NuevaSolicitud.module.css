@@ -7,10 +7,11 @@
 }
 
 .header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #1e2547 0%, #1b4f72 100%);
   color: white;
   padding: 20px 0;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-bottom: 3px solid #e8730a;
 }
 
 .headerContent {
@@ -132,8 +133,8 @@
 .formGroup select:focus,
 .formGroup textarea:focus {
   outline: none;
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  border-color: #1b5e87;
+  box-shadow: 0 0 0 3px rgba(27, 94, 135, 0.1);
 }
 
 .formGroup textarea {
@@ -157,7 +158,7 @@
 
 .submitBtn {
   flex: 1;
-  background-color: #667eea;
+  background-color: #1b5e87;
   color: white;
   border: none;
   padding: 12px 20px;
@@ -169,7 +170,7 @@
 }
 
 .submitBtn:hover:not(:disabled) {
-  background-color: #5568d3;
+  background-color: #154a6b;
 }
 
 .submitBtn:disabled {

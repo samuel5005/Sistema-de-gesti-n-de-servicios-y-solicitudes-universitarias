@@ -199,7 +199,7 @@ El proyecto se divide en **5 fases principales** de desarrollo, planificación y
 
 ### **Tecnología**
 - Node.js, Express.js, React, Vite
-- TypeScript, Prisma, SQLite
+- TypeScript, Prisma, PostgreSQL (Neon)
 - GitHub, Git, npm
 
 ### **Tiempo Total**

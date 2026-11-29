@@ -1,8 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../stores/AuthContext';
-import { apiClient } from '../services/api';
+import { apiClient, mensajeError } from '../services/api';
+import { useAvisos } from '../components/Avisos';
+import { Cargando } from '../components/Cargando';
+import { Marca } from '../components/Marca';
 import styles from './DetalleSolicitud.module.css';
+
+interface Persona {
+  id?: string;
+  nombre: string;
+  apellido: string;
+}
 
 interface Solicitud {
   id: string;
@@ -10,14 +19,37 @@ interface Solicitud {
   estado: string;
   prioridad: string;
   descripcion: string;
-  solucion?: string;
+  solucion?: string | null;
   fechaRegistrada: string;
-  solicitante: { nombre: string; apellido: string };
-  responsable?: { nombre: string; apellido: string };
+  solicitante: Persona;
+  responsable?: Persona | null;
   categoria: { nombre: string };
   historialesCambios: any[];
   observaciones: any[];
+  acciones: {
+    estadosPermitidos: string[];
+    puedeAsignar: boolean;
+    puedeRegistrarSolucion: boolean;
+    puedeObservar: boolean;
+  };
 }
+
+const NOMBRE_ESTADO: Record<string, string> = {
+  REGISTRADA: 'Registrada',
+  ASIGNADA: 'Asignada',
+  EN_PROCESO: 'En proceso',
+  RESUELTA: 'Resuelta',
+  CERRADA: 'Cerrada',
+  RECHAZADA: 'Rechazada',
+  REABIERTA: 'Reabierta',
+};
+
+const NOMBRE_CAMBIO: Record<string, string> = {
+  ESTADO: 'Cambio de estado',
+  ASIGNACION: 'Asignación',
+  SOLUCION: 'Solución',
+  OBSERVACION: 'Observación',
+};
 
 export function DetalleSolicitud() {
   const { id } = useParams<{ id: string }>();
@@ -25,58 +57,49 @@ export function DetalleSolicitud() {
   const { usuario, logout } = useAuthContext();
 
   const [solicitud, setSolicitud] = useState<Solicitud | null>(null);
+  const [funcionarios, setFuncionarios] = useState<Persona[]>([]);
   const [cargando, setCargando] = useState(true);
   const [nuevoEstado, setNuevoEstado] = useState('');
   const [motivo, setMotivo] = useState('');
+  const [responsableId, setResponsableId] = useState('');
+  const [motivoAsignacion, setMotivoAsignacion] = useState('');
   const [observacion, setObservacion] = useState('');
   const [solucion, setSolucion] = useState('');
   const [error, setError] = useState('');
+  const avisos = useAvisos();
+  const [enviando, setEnviando] = useState(false);
 
   useEffect(() => {
-    if (id) {
-      cargarSolicitud();
-    }
+    if (id) cargarSolicitud();
   }, [id]);
 
   async function cargarSolicitud() {
     try {
-      const datos = await apiClient.obtenerSolicitud(id!);
+      const datos: Solicitud = await apiClient.obtenerSolicitud(id!);
       setSolicitud(datos);
-      setNuevoEstado(datos.estado);
+      setNuevoEstado(datos.acciones.estadosPermitidos[0] || '');
+      if (datos.acciones.puedeAsignar && funcionarios.length === 0) {
+        setFuncionarios(await apiClient.listarUsuarios({ rol: 'FUNCIONARIO' }));
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error cargando solicitud');
+      setError(mensajeError(err, 'Error cargando solicitud'));
     } finally {
       setCargando(false);
     }
   }
 
-  async function manejarActualizarEstado() {
-    if (!nuevoEstado || !motivo.trim()) {
-      setError('Debes seleccionar estado y escribir un motivo');
-      return;
-    }
-
+  /** Ejecuta una acción, muestra el resultado y recarga la solicitud. */
+  async function ejecutar(accion: () => Promise<unknown>, exito: string, limpiar: () => void) {
+    setEnviando(true);
     try {
-      await apiClient.actualizarEstado(id!, nuevoEstado, motivo);
-      setMotivo('');
+      await accion();
+      limpiar();
+      avisos.exito(exito);
       await cargarSolicitud();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error actualizando estado');
-    }
-  }
-
-  async function manejarRegistrarSolucion() {
-    if (!solucion.trim()) {
-      setError('La solución no puede estar vacía');
-      return;
-    }
-
-    try {
-      await apiClient.registrarSolucion(id!, solucion);
-      setSolucion('');
-      await cargarSolicitud();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error registrando solución');
+      avisos.error(mensajeError(err));
+    } finally {
+      setEnviando(false);
     }
   }
 
@@ -86,43 +109,57 @@ export function DetalleSolicitud() {
   }
 
   if (cargando) {
-    return <div style={{ padding: '40px', textAlign: 'center' }}>Cargando...</div>;
+    return <Cargando texto="Cargando solicitud..." />;
   }
 
   if (!solicitud) {
-    return <div style={{ padding: '40px', textAlign: 'center' }}>Solicitud no encontrada</div>;
+    return (
+      <div style={{ padding: '40px', textAlign: 'center' }}>
+        {error || 'Solicitud no encontrada'}
+        <div>
+          <button onClick={() => navigate('/dashboard')} className={styles.backBtn}>
+            Volver a solicitudes
+          </button>
+        </div>
+      </div>
+    );
   }
 
-  const puedeActualizar = usuario?.rol === 'FUNCIONARIO' && solicitud.responsable?.nombre === usuario.nombre;
-  const puedeEditar = usuario?.rol === 'ADMIN' || puedeActualizar;
+  const { acciones } = solicitud;
+  const hayAcciones =
+    acciones.estadosPermitidos.length > 0 || acciones.puedeAsignar || acciones.puedeRegistrarSolucion;
 
   return (
     <div className={styles.container}>
       <header className={styles.header}>
         <div className={styles.headerContent}>
-          <h1>Solicitud {solicitud.codigo}</h1>
+          <Marca titulo={`Solicitud ${solicitud.codigo}`} />
           <div className={styles.userInfo}>
-            <span>{usuario?.nombre} {usuario?.apellido}</span>
-            <button onClick={manejarLogout} className={styles.logoutBtn}>Cerrar Sesión</button>
+            <span>
+              {usuario?.nombre} {usuario?.apellido}
+            </span>
+            <button onClick={manejarLogout} className={styles.logoutBtn}>
+              Cerrar sesión
+            </button>
           </div>
         </div>
       </header>
 
       <main className={styles.main}>
-        <button onClick={() => navigate('/dashboard')} className={styles.backBtn}>← Volver</button>
+        <button onClick={() => navigate('/dashboard')} className={styles.backBtn}>
+          ← Volver
+        </button>
+
 
         <div className={styles.grid}>
-          {/* Panel Principal */}
           <div className={styles.panelPrincipal}>
             <div className={styles.card}>
-              <h2>Información de la Solicitud</h2>
-              {error && <div className={styles.error}>{error}</div>}
-
+              <h2>Información de la solicitud</h2>
               <div className={styles.info}>
                 <div>
                   <strong>Estado:</strong>
                   <span className={`${styles.badge} ${styles[`badge-${solicitud.estado}`]}`}>
-                    {solicitud.estado}
+                    {NOMBRE_ESTADO[solicitud.estado] || solicitud.estado}
                   </span>
                 </div>
                 <div>
@@ -135,15 +172,21 @@ export function DetalleSolicitud() {
                 </div>
                 <div>
                   <strong>Solicitante:</strong>
-                  <span>{solicitud.solicitante.nombre} {solicitud.solicitante.apellido}</span>
+                  <span>
+                    {solicitud.solicitante.nombre} {solicitud.solicitante.apellido}
+                  </span>
                 </div>
                 <div>
                   <strong>Responsable:</strong>
-                  <span>{solicitud.responsable ? `${solicitud.responsable.nombre} ${solicitud.responsable.apellido}` : 'No asignado'}</span>
+                  <span>
+                    {solicitud.responsable
+                      ? `${solicitud.responsable.nombre} ${solicitud.responsable.apellido}`
+                      : 'Sin asignar'}
+                  </span>
                 </div>
                 <div>
                   <strong>Fecha:</strong>
-                  <span>{new Date(solicitud.fechaRegistrada).toLocaleDateString()}</span>
+                  <span>{new Date(solicitud.fechaRegistrada).toLocaleString()}</span>
                 </div>
               </div>
 
@@ -154,60 +197,161 @@ export function DetalleSolicitud() {
 
               {solicitud.solucion && (
                 <div className={styles.solucion}>
-                  <h3>Solución Registrada</h3>
+                  <h3>Solución registrada</h3>
                   <p>{solicitud.solucion}</p>
                 </div>
               )}
             </div>
+
+            <div className={styles.card}>
+              <h3>Observaciones</h3>
+              {solicitud.observaciones.length === 0 ? (
+                <p>Todavía no hay observaciones.</p>
+              ) : (
+                <ul className={styles.observaciones}>
+                  {solicitud.observaciones.map((o) => (
+                    <li key={o.id}>
+                      <p>{o.contenido}</p>
+                      <small>
+                        {o.usuario?.nombre} {o.usuario?.apellido} · {new Date(o.createdAt).toLocaleString()}
+                      </small>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {acciones.puedeObservar && (
+                <>
+                  <textarea
+                    placeholder="Escribe una observación sobre el caso"
+                    value={observacion}
+                    onChange={(e) => setObservacion(e.target.value)}
+                    rows={3}
+                  />
+                  <button
+                    className={styles.btn}
+                    disabled={enviando || !observacion.trim()}
+                    onClick={() =>
+                      ejecutar(
+                        () => apiClient.agregarObservacion(solicitud.id, observacion),
+                        'Observación agregada',
+                        () => setObservacion('')
+                      )
+                    }
+                  >
+                    Agregar observación
+                  </button>
+                </>
+              )}
+            </div>
           </div>
 
-          {/* Panel de Acciones */}
           <div className={styles.panelAcciones}>
-            {puedeEditar && solicitud.estado !== 'CERRADA' && (
+            {acciones.puedeAsignar && (
               <div className={styles.card}>
-                <h3>Actualizar Estado</h3>
-                <select
-                  value={nuevoEstado}
-                  onChange={(e) => setNuevoEstado(e.target.value)}
-                >
-                  <option value="REGISTRADA">Registrada</option>
-                  <option value="ASIGNADA">Asignada</option>
-                  <option value="EN_PROCESO">En Proceso</option>
-                  <option value="RESUELTA">Resuelta</option>
-                  <option value="CERRADA">Cerrada</option>
-                  <option value="RECHAZADA">Rechazada</option>
+                <h3>{solicitud.responsable ? 'Reasignar responsable' : 'Asignar responsable'}</h3>
+                <select value={responsableId} onChange={(e) => setResponsableId(e.target.value)}>
+                  <option value="">Selecciona un funcionario</option>
+                  {funcionarios.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.nombre} {f.apellido}
+                    </option>
+                  ))}
                 </select>
                 <textarea
-                  placeholder="Motivo del cambio"
-                  value={motivo}
-                  onChange={(e) => setMotivo(e.target.value)}
+                  placeholder={solicitud.responsable ? 'Motivo de la reasignación (obligatorio)' : 'Observación (opcional)'}
+                  value={motivoAsignacion}
+                  onChange={(e) => setMotivoAsignacion(e.target.value)}
                 />
-                <button onClick={manejarActualizarEstado} className={styles.btn}>
-                  Actualizar Estado
+                <button
+                  className={styles.btn}
+                  disabled={enviando || !responsableId}
+                  onClick={() =>
+                    ejecutar(
+                      () => apiClient.asignarResponsable(solicitud.id, responsableId, motivoAsignacion),
+                      'Responsable asignado',
+                      () => {
+                        setResponsableId('');
+                        setMotivoAsignacion('');
+                      }
+                    )
+                  }
+                >
+                  Asignar
                 </button>
               </div>
             )}
 
-            {puedeActualizar && solicitud.estado !== 'CERRADA' && !solicitud.solucion && (
+            {acciones.puedeRegistrarSolucion && (
               <div className={styles.card}>
-                <h3>Registrar Solución</h3>
+                <h3>{solicitud.solucion ? 'Actualizar solución' : 'Registrar solución'}</h3>
                 <textarea
                   placeholder="Describe la solución aplicada"
                   value={solucion}
                   onChange={(e) => setSolucion(e.target.value)}
                   rows={4}
                 />
-                <button onClick={manejarRegistrarSolucion} className={styles.btn}>
-                  Registrar Solución
+                <button
+                  className={styles.btn}
+                  disabled={enviando || !solucion.trim()}
+                  onClick={() =>
+                    ejecutar(
+                      () => apiClient.registrarSolucion(solicitud.id, solucion),
+                      'Solución registrada. Ya puedes marcar la solicitud como resuelta.',
+                      () => setSolucion('')
+                    )
+                  }
+                >
+                  Guardar solución
                 </button>
+              </div>
+            )}
+
+            {acciones.estadosPermitidos.length > 0 && (
+              <div className={styles.card}>
+                <h3>Cambiar estado</h3>
+                <select value={nuevoEstado} onChange={(e) => setNuevoEstado(e.target.value)}>
+                  {acciones.estadosPermitidos.map((e) => (
+                    <option key={e} value={e}>
+                      {NOMBRE_ESTADO[e] || e}
+                    </option>
+                  ))}
+                </select>
+                <textarea
+                  placeholder="Motivo del cambio"
+                  value={motivo}
+                  onChange={(e) => setMotivo(e.target.value)}
+                />
+                <button
+                  className={styles.btn}
+                  disabled={enviando || !nuevoEstado}
+                  onClick={() =>
+                    ejecutar(
+                      () => apiClient.actualizarEstado(solicitud.id, nuevoEstado, motivo),
+                      `Estado actualizado a ${NOMBRE_ESTADO[nuevoEstado] || nuevoEstado}`,
+                      () => setMotivo('')
+                    )
+                  }
+                >
+                  Actualizar estado
+                </button>
+              </div>
+            )}
+
+            {!hayAcciones && (
+              <div className={styles.card}>
+                <h3>Sin acciones disponibles</h3>
+                <p>
+                  {solicitud.estado === 'CERRADA'
+                    ? 'La solicitud está cerrada. Solo un supervisor o administrador puede reabrirla.'
+                    : 'Tu rol no tiene acciones pendientes sobre esta solicitud en su estado actual.'}
+                </p>
               </div>
             )}
           </div>
         </div>
 
-        {/* Historial */}
         <div className={styles.card}>
-          <h3>Historial de Cambios</h3>
+          <h3>Historial de cambios</h3>
           {solicitud.historialesCambios.length === 0 ? (
             <p>Sin cambios registrados</p>
           ) : (
@@ -217,15 +361,27 @@ export function DetalleSolicitud() {
                   <th>Fecha</th>
                   <th>Usuario</th>
                   <th>Cambio</th>
+                  <th>Detalle</th>
                   <th>Motivo</th>
                 </tr>
               </thead>
               <tbody>
                 {solicitud.historialesCambios.map((cambio) => (
                   <tr key={cambio.id}>
-                    <td>{new Date(cambio.createdAt).toLocaleDateString()}</td>
-                    <td>{cambio.usuario?.nombre}</td>
-                    <td>{cambio.tipoCambio}</td>
+                    <td>{new Date(cambio.createdAt).toLocaleString()}</td>
+                    <td>
+                      {cambio.usuario?.nombre} {cambio.usuario?.apellido}
+                    </td>
+                    <td>{NOMBRE_CAMBIO[cambio.tipoCambio] || cambio.tipoCambio}</td>
+                    <td>
+                      {cambio.tipoCambio === 'ESTADO'
+                        ? `${cambio.valorAnterior ? (NOMBRE_ESTADO[cambio.valorAnterior] || cambio.valorAnterior) + ' → ' : ''}${
+                            NOMBRE_ESTADO[cambio.valorNuevo] || cambio.valorNuevo
+                          }`
+                        : cambio.tipoCambio === 'ASIGNACION'
+                          ? cambio.valorNuevo
+                          : (cambio.valorNuevo || '').slice(0, 60)}
+                    </td>
                     <td>{cambio.motivo || '-'}</td>
                   </tr>
                 ))}

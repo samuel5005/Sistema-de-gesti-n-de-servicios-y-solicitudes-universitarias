@@ -1,6 +1,8 @@
-import React from 'react';
+
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuthContext } from './stores/AuthContext';
+import { ProveedorAvisos } from './components/Avisos';
+import { Cargando } from './components/Cargando';
 import { Login } from './pages/Login';
 import { Registrar } from './pages/Registrar';
 import { Dashboard } from './pages/Dashboard';
@@ -13,14 +15,8 @@ import './App.css';
 function RutasProtegidas() {
   const { autenticado, cargando } = useAuthContext();
 
-  console.log('Estado Auth:', { autenticado, cargando });
-
   if (cargando) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
-        <p>⏳ Cargando...</p>
-      </div>
-    );
+    return <Cargando />;
   }
 
   return (
@@ -42,7 +38,9 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <RutasProtegidas />
+        <ProveedorAvisos>
+          <RutasProtegidas />
+        </ProveedorAvisos>
       </AuthProvider>
     </BrowserRouter>
   );

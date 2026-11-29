@@ -266,3 +266,29 @@ Tiempo Promedio por Estado:
 Tasa de Rechazo: 8%
 Tasa de Cierre: 4% (esperando que suba)
 ```
+
+---
+
+## Transiciones implementadas (versión final)
+
+Esta tabla es la fuente de verdad: corresponde exactamente a `backend/src/utils/estados.ts` y está cubierta por las pruebas automáticas de `backend/tests/estados.test.ts`. **Gestor** = Administrador o Supervisor; **Responsable** = funcionario asignado; **Solicitante** = estudiante que registró la solicitud.
+
+| Desde | Hacia | Quién | Condición |
+|---|---|---|---|
+| REGISTRADA | ASIGNADA | Gestor | Solo con "Asignar responsable"; el responsable debe ser funcionario activo |
+| REGISTRADA | RECHAZADA | Gestor | Motivo obligatorio |
+| ASIGNADA | EN_PROCESO | Responsable | — |
+| ASIGNADA | RECHAZADA | Gestor o Responsable | Motivo obligatorio |
+| ASIGNADA | REGISTRADA | Gestor | Motivo obligatorio; libera el responsable para reasignar |
+| ASIGNADA | ASIGNADA | Gestor | Reasignación; motivo obligatorio |
+| EN_PROCESO | RESUELTA | Responsable | Debe existir una solución registrada |
+| EN_PROCESO | RECHAZADA | Gestor o Responsable | Motivo obligatorio |
+| RESUELTA | CERRADA | Solicitante o Gestor | — |
+| RESUELTA | EN_PROCESO | Solicitante o Gestor | Motivo obligatorio; la solución anterior se descarta |
+| RECHAZADA | CERRADA | Solicitante o Gestor | — |
+| RECHAZADA | REGISTRADA | Solicitante o Gestor | Apelación; motivo obligatorio |
+| CERRADA | REABIERTA | Gestor | Reapertura autorizada; motivo obligatorio |
+| REABIERTA | EN_PROCESO | Responsable | — |
+| REABIERTA | REGISTRADA | Gestor | Motivo obligatorio |
+
+Todo cambio guarda en `HistorialCambios` la fecha, el usuario, el valor anterior, el nuevo y el motivo, y genera notificaciones internas a los involucrados. Una solicitud CERRADA no admite cambios ni observaciones hasta que un gestor la reabre.

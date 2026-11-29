@@ -3,7 +3,7 @@
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #1e2547 0%, #1b4f72 100%);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
 
@@ -64,8 +64,8 @@
 
 .formGroup input:focus {
   outline: none;
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  border-color: #1b5e87;
+  box-shadow: 0 0 0 3px rgba(27, 94, 135, 0.1);
 }
 
 .formGroup small {
@@ -84,7 +84,7 @@
 .button {
   width: 100%;
   padding: 12px;
-  background-color: #667eea;
+  background-color: #1b5e87;
   color: white;
   border: none;
   border-radius: 6px;
@@ -95,7 +95,7 @@
 }
 
 .button:hover:not(:disabled) {
-  background-color: #5568d3;
+  background-color: #154a6b;
   transform: translateY(-2px);
 }
 
@@ -116,7 +116,7 @@
 }
 
 .footer a {
-  color: #667eea;
+  color: #1b5e87;
   text-decoration: none;
   font-weight: 600;
 }
@@ -134,4 +134,12 @@
   .formRow {
     grid-template-columns: 1fr;
   }
+}
+
+/* Logo institucional en inicio de sesión y registro */
+.logo {
+  display: block;
+  width: 88px;
+  height: auto;
+  margin: 0 auto 16px;
 }

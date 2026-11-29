@@ -1,12 +1,48 @@
-// Prisma schema para PostgreSQL (Desarrollo y Producción)
+// Prisma schema para PostgreSQL (Neon)
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // conexión con pooling (Neon)
+  directUrl = env("DIRECT_URL")   // conexión directa, usada por las migraciones
+}
+
+// ============================================================================
+// ENUMERACIONES (PostgreSQL las valida a nivel de base de datos)
+// ============================================================================
+
+enum Rol {
+  ADMIN
+  ESTUDIANTE
+  FUNCIONARIO
+  SUPERVISOR
+}
+
+enum EstadoSolicitud {
+  REGISTRADA
+  ASIGNADA
+  EN_PROCESO
+  RESUELTA
+  CERRADA
+  RECHAZADA
+  REABIERTA
+}
+
+enum Prioridad {
+  BAJA
+  MEDIA
+  ALTA
+  URGENTE
+}
+
+enum TipoCambio {
+  ESTADO
+  ASIGNACION
+  SOLUCION
+  OBSERVACION
 }
 
 // ============================================================================
@@ -20,7 +56,7 @@ model Usuario {
   nombre                    String
   apellido                  String
   telefono                  String?
-  rol                       String                @default("ESTUDIANTE")
+  rol                       Rol                   @default(ESTUDIANTE)
   activo                    Boolean               @default(true)
 
   fechaCreacion             DateTime              @default(now())
@@ -47,8 +83,9 @@ model Usuario {
 
 model AuditoriaLogin {
   id                Int                   @id @default(autoincrement())
-  usuarioId         String
-  usuario           Usuario               @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  usuarioId         String?               // nulo cuando el correo no existe
+  usuario           Usuario?              @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  emailIntentado    String?
   exitoso           Boolean
   ipAddress         String?
   userAgent         String?
@@ -96,9 +133,9 @@ model Solicitud {
   categoria         Categoria             @relation(fields: [categoriaId], references: [id])
 
   descripcion       String
-  prioridad         String
+  prioridad         Prioridad
 
-  estado            String                @default("REGISTRADA")
+  estado            EstadoSolicitud       @default(REGISTRADA)
   responsableId     String?
   responsable       Usuario?              @relation("responsable", fields: [responsableId], references: [id])
 
@@ -140,7 +177,7 @@ model HistorialCambios {
   usuarioId         String
   usuario           Usuario               @relation(fields: [usuarioId], references: [id])
 
-  tipoCambio        String
+  tipoCambio        TipoCambio
   valorAnterior     String?
   valorNuevo        String?
   motivo            String?

@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../stores/AuthContext';
-import { apiClient } from '../services/api';
+import { apiClient, mensajeError } from '../services/api';
+import { useAvisos } from '../components/Avisos';
+import { Marca } from '../components/Marca';
 import styles from './NuevaSolicitud.module.css';
 
 export function NuevaSolicitud() {
@@ -13,15 +15,17 @@ export function NuevaSolicitud() {
     prioridad: 'MEDIA',
   });
   const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState('');
+  const avisos = useAvisos();
 
-  const categorias = [
-    { id: '1', nombre: 'Soporte Técnico' },
-    { id: '2', nombre: 'Trámites Administrativos' },
-    { id: '3', nombre: 'Biblioteca' },
-    { id: '4', nombre: 'Salud y Bienestar' },
-    { id: '5', nombre: 'Financiero' },
-  ];
+  const [categorias, setCategorias] = useState<{ id: string; nombre: string }[]>([]);
+
+  // Las categorías se leen de la base de datos: solo aparecen las activas
+  useEffect(() => {
+    apiClient
+      .listarCategorias()
+      .then(setCategorias)
+      .catch((err) => avisos.error(mensajeError(err, 'No se pudieron cargar las categorías')));
+  }, []);
 
   function manejarCambio(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
     const { name, value } = e.target;
@@ -33,15 +37,14 @@ export function NuevaSolicitud() {
 
   async function manejarSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError('');
 
     if (!formData.categoriaId) {
-      setError('Debes seleccionar una categoría');
+      avisos.error('Debes seleccionar una categoría');
       return;
     }
 
     if (formData.descripcion.length < 10) {
-      setError('La descripción debe tener al menos 10 caracteres');
+      avisos.error('La descripción debe tener al menos 10 caracteres');
       return;
     }
 
@@ -54,9 +57,10 @@ export function NuevaSolicitud() {
         formData.prioridad
       );
 
-      navigate(`/solicitud/${resultado.solicitud.id}`);
+      avisos.exito(`Solicitud ${resultado.codigo} registrada`);
+      navigate(`/solicitud/${resultado.id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error creando solicitud');
+      avisos.error(mensajeError(err, 'Error creando solicitud'));
     } finally {
       setCargando(false);
     }
@@ -71,7 +75,7 @@ export function NuevaSolicitud() {
     <div className={styles.container}>
       <header className={styles.header}>
         <div className={styles.headerContent}>
-          <h1>Nueva Solicitud</h1>
+          <Marca titulo="Nueva Solicitud" />
           <div className={styles.userInfo}>
             <span>
               {usuario?.nombre} {usuario?.apellido}
@@ -92,7 +96,6 @@ export function NuevaSolicitud() {
           <div className={styles.formCard}>
             <h2>Crear Nueva Solicitud</h2>
 
-            {error && <div className={styles.error}>{error}</div>}
 
             <form onSubmit={manejarSubmit}>
               <div className={styles.formGroup}>

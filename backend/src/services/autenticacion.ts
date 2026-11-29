@@ -77,7 +77,8 @@ export class ServicioAutenticacion {
       // Registrar intento fallido
       await prisma.auditoriaLogin.create({
         data: {
-          usuarioId: 'sistema',
+          usuarioId: null,
+          emailIntentado: datos.email,
           exitoso: false,
           motivo: 'Usuario no encontrado',
         },

@@ -149,7 +149,7 @@ ANTES                          DESPUÉS
 
 | Cambio | Razón | Impacto |
 |--------|-------|--------|
-| SQLite en lugar de PostgreSQL | Desarrollo local sin servidor | ✅ Positivo - más fácil setup |
+| SQLite en desarrollo, migrado a PostgreSQL (Neon) para la entrega | Permitir el despliegue en la nube y validar estados, roles y prioridades con enumeraciones de la base de datos | ✅ Positivo - mismo modelo Prisma, mayor integridad |
 | Vite en lugar de Create React App | Performance y velocidad | ✅ Positivo - builds más rápidos |
 | Prisma en lugar de raw SQL | Type-safety y migraciones | ✅ Positivo - menos bugs |
 | Middleware JWT | Seguridad estándar | ✅ Positivo - altamente seguro |
@@ -212,10 +212,10 @@ ANTES                          DESPUÉS
 │  └──────────────────┬─────────────────┘                  │
 └─────────────────────┼──────────────────────────────────────┘
                       │
-                      │ SQLite Protocol
+                      │ PostgreSQL (TLS)
                       │
 ┌─────────────────────▼──────────────────────────────────────┐
-│          DATABASE (SQLite Local)                           │
+│          DATABASE (PostgreSQL en Neon)                     │
 │  ┌───────────────────────────────────────────────────────┐  │
 │  │ Tablas:                                             │  │
 │  │ - Usuario, Rol, Categoria                           │  │
@@ -314,17 +314,17 @@ bcryptjs 2.4.3 (Password Hashing)
 ### Base de Datos
 
 ```
-SQLite 3.46.1
-  ├─ Archivo local: dev.db
+PostgreSQL (servicio administrado Neon)
   ├─ ACID compliant
-  ├─ 8 tablas relacionadas
-  └─ No requiere servidor separado
+  ├─ Tablas relacionadas con llaves foráneas
+  ├─ Enumeraciones para rol, estado, prioridad y tipo de cambio
+  └─ Conexión cifrada (sslmode=require) y pooling de conexiones
 ```
 
 **Justificación:**
-- Desarrollo: Sin dependencias externas
-- Testing: Se replica fácilmente
-- Producción: Se puede migrar a PostgreSQL sin cambios de código
+- Prisma permitió pasar de SQLite (desarrollo inicial) a PostgreSQL cambiando solo el proveedor del esquema
+- Las enumeraciones de PostgreSQL impiden guardar estados o roles inválidos aunque falle una validación del código
+- Neon ofrece una base gratuita accesible desde el backend desplegado
 
 ### DevOps
 
@@ -664,7 +664,6 @@ Satisfacción de usuarios: 90% estimado
    - Mejorar UI/UX según feedback
 
 2. **Mediano Plazo (3-6 meses)**
-   - Migrar a PostgreSQL en producción
    - Implementar autenticación OAuth
    - Agregar búsqueda avanzada
    - Implementar SLA tracking

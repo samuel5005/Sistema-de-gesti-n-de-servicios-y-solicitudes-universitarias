@@ -6,9 +6,10 @@
 }
 
 .header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #1e2547 0%, #1b4f72 100%);
   color: white;
   padding: 20px 0;
+  border-bottom: 3px solid #e8730a;
 }
 
 .headerContent {
@@ -83,7 +84,7 @@
   margin: 0;
   font-size: 32px;
   font-weight: bold;
-  color: #667eea;
+  color: #1b5e87;
 }
 
 .section {
@@ -126,7 +127,7 @@
 }
 
 .fill {
-  background: linear-gradient(90deg, #667eea, #764ba2);
+  background: linear-gradient(90deg, #1b5e87, #2f8fbf);
   height: 100%;
   transition: width 0.3s;
 }
@@ -177,4 +178,56 @@
   .barra {
     grid-template-columns: 80px 1fr 40px;
   }
+}
+
+.badge-REABIERTA {
+  background-color: #fff3e0;
+  color: #e65100;
+}
+
+/* Agregados: barra de filtros */
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.filtros label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: #555;
+}
+
+.filtros input,
+.filtros select {
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.botonesFiltro {
+  display: flex;
+  gap: 8px;
+}
+
+.btnGenerar {
+  background-color: #1b5e87;
+  color: white;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.error {
+  background-color: #ffebee;
+  color: #b71c1c;
+  border: 1px solid #ef9a9a;
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-bottom: 16px;
 }

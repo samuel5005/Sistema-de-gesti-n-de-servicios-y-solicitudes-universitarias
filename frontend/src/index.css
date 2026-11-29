@@ -1,22 +1,35 @@
+/*
+ * Estilos globales.
+ * La interfaz está diseñada en tema claro: se fija color-scheme: light para que
+ * el navegador no oscurezca campos, listas ni el fondo cuando Windows o el
+ * sistema operativo están en modo oscuro.
+ */
 :root {
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
+  color-scheme: light;
+  color: #2b2f3a;
+  background-color: #f5f7fa;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.5;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: #f5f7fa;
+}
+
 a {
   font-weight: 500;
-  color: #646cff;
+  color: #154a6b;
   text-decoration: inherit;
 }
 
 a:hover {
-  color: #535bf2;
+  color: #3f51b5;
 }
 
 button {
@@ -26,29 +39,41 @@ button {
   font-size: 1em;
   font-weight: 500;
   font-family: inherit;
-  background-color: #1a1a1a;
   cursor: pointer;
-  transition: border-color 0.25s;
+  transition: background-color 0.2s, border-color 0.2s;
 }
 
-button:hover {
-  border-color: #646cff;
-}
-
-button:focus,
 button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+  outline: 2px solid #1b5e87;
+  outline-offset: 2px;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
+/* Campos de formulario claros y consistentes en todo el sistema */
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: 14px;
+  color: #2b2f3a;
+  background-color: #ffffff;
+  border: 1px solid #d4d8e1;
+  border-radius: 8px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #9aa0ad;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #1b5e87;
+  box-shadow: 0 0 0 3px rgba(27, 94, 135, 0.18);
+}
+
+select option {
+  background-color: #ffffff;
+  color: #2b2f3a;
 }

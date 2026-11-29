@@ -365,3 +365,30 @@ Bajas encontradas: 0
 3. **Mantener casos de prueba actualizados**
 4. **Agregar más cobertura de testing automatizado**
 5. **Realizar pruebas de usuario cada trimestre**
+
+---
+
+## Pruebas automáticas
+
+Las reglas del ciclo de vida se verifican con Jest. Ejecutar desde `backend/`:
+
+```bash
+npm test
+```
+
+| ID | Caso | Resultado esperado |
+|---|---|---|
+| CP-01 | Responsable inicia atención de una solicitud ASIGNADA | Permitido |
+| CP-02 | Pasar de REGISTRADA a CERRADA | Rechazado |
+| CP-03 | Marcar RESUELTA sin solución registrada | Rechazado |
+| CP-04 | Funcionario no responsable cambia el estado | Rechazado |
+| CP-05 | Estudiante marca como RESUELTA | Rechazado |
+| CP-06 | Reabrir CERRADA: sin motivo, con motivo por gestor, por funcionario | Rechazado / Permitido / Rechazado |
+| CP-07 | Cambiar una solicitud CERRADA a otro estado distinto de REABIERTA | Rechazado |
+| CP-08 | Rechazar sin motivo y con motivo | Rechazado / Permitido |
+| CP-09 | Pasar a ASIGNADA sin usar "Asignar responsable" | Rechazado |
+| CP-10 | Estudiante solicitante cierra una solicitud RESUELTA | Permitido |
+| CP-11 | Estudiante cierra la solicitud de otro | Rechazado |
+| CP-12 | Las acciones mostradas en pantalla coinciden con las reglas | Coinciden |
+
+Resultado de la última ejecución: **12 de 12 pruebas aprobadas**.

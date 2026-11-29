@@ -9,6 +9,7 @@ async function main() {
   try {
     // Limpiar datos existentes
     console.log('🧹 Limpiando datos existentes...');
+    await prisma.auditoriaLogin.deleteMany();
     await prisma.archivo.deleteMany();
     await prisma.notificacion.deleteMany();
     await prisma.observacion.deleteMany();
@@ -151,7 +152,7 @@ async function main() {
     // Solicitud 1 - REGISTRADA
     await prisma.solicitud.create({
       data: {
-        codigo: '2024-11-00001',
+        codigo: 'SOL-2024-00001',
         solicitanteId: estudiante1.id,
         categoriaId: categorias[0].id,
         descripcion: 'No puedo acceder al portal de estudiantes. Me aparece un error de conexión.',
@@ -164,7 +165,7 @@ async function main() {
     // Solicitud 2 - ASIGNADA
     const solicitud2 = await prisma.solicitud.create({
       data: {
-        codigo: '2024-11-00002',
+        codigo: 'SOL-2024-00002',
         solicitanteId: estudiante2.id,
         categoriaId: categorias[1].id,
         descripcion: 'Necesito una certificación de matrícula para un trámite bancario.',
@@ -181,9 +182,9 @@ async function main() {
       data: {
         solicitudId: solicitud2.id,
         usuarioId: admin.id,
-        tipoCambio: 'ESTADO',
-        valorNuevo: 'ASIGNADA',
-        motivo: 'Asignada a funcionario',
+        tipoCambio: 'ASIGNACION',
+        valorNuevo: 'Carlos López',
+        motivo: 'Asignación inicial',
       },
     });
 
