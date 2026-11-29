@@ -18,10 +18,13 @@ const campos = {
 };
 
 export class ServicioUsuarios {
-  listar(filtros: { rol?: string; activo?: boolean } = {}) {
+    listar(filtros: { rol?: string; activo?: boolean } = {}) {
+    if (filtros.rol && !ROLES.includes(filtros.rol as Rol)) {
+      throw invalido(`Rol no válido. Use: ${ROLES.join(', ')}`);
+    }
     return prisma.usuario.findMany({
       where: {
-        ...(filtros.rol && { rol: filtros.rol }),
+        ...(filtros.rol && { rol: filtros.rol as Rol }),
         ...(filtros.activo !== undefined && { activo: filtros.activo }),
       },
       select: campos,
